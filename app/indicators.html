@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Indicators - WorldStats</title>
+<meta name="description" content="What each statistic on WorldStats means: population, GDP, GDP per capita, life expectancy, median age, urban share, internet users, CO2 per capita, unemployment and land area.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="site-header"></div>
+
+<div class="hero">
+  <div class="wrap">
+    <h1>Indicators</h1>
+    <p class="lede">What each number on this site means, in plain language - and what it does not mean.</p>
+    <p class="meta">Definitions follow the World Bank's World Development Indicators</p>
+  </div>
+</div>
+
+<div class="wrap">
+  <main>
+    <section>
+      <div class="ind-list">
+        <div class="ind-item">
+          <h3>Population</h3>
+          <p>All residents of a country in mid-2023, regardless of citizenship or legal status, in millions. Source: UN World Population Prospects 2024.</p>
+        </div>
+        <div class="ind-item">
+          <h3>GDP</h3>
+          <p>Gross domestic product in current US dollars, billions. The total value of everything produced in the country in a year. Source: World Bank, 2023.</p>
+        </div>
+        <div class="ind-item">
+          <h3>GDP per capita</h3>
+          <p>GDP divided by population. A rough gauge of average income, not of how income is shared: a country can be rich on average and unequal at the same time.</p>
+        </div>
+        <div class="ind-item">
+          <h3>Life expectancy</h3>
+          <p>How long a newborn would live if death rates at each age stayed as they are today, in years. It reflects health, nutrition, safety and medical care together.</p>
+        </div>
+        <div class="ind-item">
+          <h3>Median age</h3>
+          <p>The age that splits the population in half: half the people are younger, half older. A low median age means a young, fast-growing population.</p>
+        </div>
+        <div class="ind-item">
+          <h3>Urban population</h3>
+          <p>Share of people living in urban areas, as each country's statistics office defines them. Definitions differ, so small gaps between countries mean little.</p>
+        </div>
+        <div class="ind-item">
+          <h3>Internet users</h3>
+          <p>Share of the population that used the internet in the last three months, from any device. It measures access, not speed or quality.</p>
+        </div>
+        <div class="ind-item">
+          <h3>CO2 per capita</h3>
+          <p>Carbon dioxide from burning fossil fuels and making cement, in tonnes per person per year (2022). It counts emissions where they happen, not where the goods are consumed.</p>
+        </div>
+        <div class="ind-item">
+          <h3>Unemployment</h3>
+          <p>Share of the labour force without work but available for and seeking work, modelled ILO estimate. It misses informal work, which is large in several countries here.</p>
+        </div>
+        <div class="ind-item">
+          <h3>Land area</h3>
+          <p>Total land area in thousands of square kilometres, excluding inland waters. Density divides population by this figure.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="card">
+        <h3>A note on comparisons</h3>
+        <p>Rankings flatter the top and hide the context. A country can rank first on GDP and 90th on life expectancy; both facts matter. Use the <a href="compare.html">comparison page</a> to look at several indicators at once, and the <a href="methodology.html">sources and method</a> page to see where every figure comes from and how it was rounded.</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="site-footer"></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script>WS.mountChrome('indicators');</script>
+</body>
+</html>

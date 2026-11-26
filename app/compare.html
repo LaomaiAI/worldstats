@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compare countries - WorldStats</title>
+<meta name="description" content="Compare two or three countries side by side on population, GDP, GDP per capita, life expectancy, median age, urban share, internet use, CO2 and unemployment.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="site-header"></div>
+
+<div class="hero">
+  <div class="wrap">
+    <h1>Compare countries</h1>
+    <p class="lede">Pick two or three countries and see every indicator side by side. The best value in each row is highlighted.</p>
+    <p class="meta">Figures: <b>World Bank and United Nations, 2023</b> &middot; CO2 is 2022</p>
+  </div>
+</div>
+
+<div class="wrap">
+  <main>
+    <section>
+      <div class="controls" id="pickers"></div>
+      <div class="card">
+        <div id="table"></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="card">
+        <div class="chart-title">GDP per capita (US$)</div>
+        <div class="chart-sub">The clearest single comparison of living standards</div>
+        <div id="chart-gdppc"></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="card">
+        <h3>Reading the table</h3>
+        <p>Green marks the best value in a row where "best" is clear: highest GDP per capita, longest life, most internet users; lowest CO2 and lowest unemployment. Population, GDP, median age, urban share and area have no best value, so nothing is highlighted there. Each country name links to its full profile.</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="site-footer"></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script>
+(function () {
+  WS.mountChrome('compare');
+  var picked = ['USA', 'CHN', 'IND'];
+
+  function options(selected) {
+    return WS.data.map(function (c) {
+      return '<option value="' + c.code + '"' + (c.code === selected ? ' selected' : '') + '>' +
+        WS.esc(c.name) + '</option>';
+    }).join('');
+  }
+
+  function renderPickers() {
+    var html = '';
+    for (var i = 0; i < 3; i++) {
+      html += '<label class="field">Country ' + (i + 1) + '</label>' +
+        '<select data-slot="' + i + '">' + options(picked[i]) + '</select>';
+    }
+    document.getElementById('pickers').innerHTML = html;
+    var sels = document.querySelectorAll('#pickers select');
+    for (var s = 0; s < sels.length; s++) {
+      sels[s].addEventListener('change', function () {
+        picked[parseInt(this.getAttribute('data-slot'), 10)] = this.value;
+        render();
+      });
+    }
+  }
+
+  function render() {
+    var countries = picked.map(function (code) { return WS.byCode(code); });
+    // Comparison table.
+    var html = '<div class="scroll-x"><table class="data"><thead><tr><th>Indicator</th>';
+    countries.forEach(function (c) {
+      html += '<th class="num">' + WS.countryLink(c) + '</th>';
+    });
+    html += '</tr></thead><tbody>';
+    WS.indicators.forEach(function (ind) {
+      var vals = countries.map(function (c) { return c[ind.key]; });
+      var bestIdx = -1;
+      if (ind.higherBetter === true) {
+        bestIdx = vals.indexOf(Math.max.apply(null, vals));
+      } else if (ind.higherBetter === false) {
+        bestIdx = vals.indexOf(Math.min.apply(null, vals));
+      }
+      html += '<tr><td>' + ind.label + ' <span class="small">(' + ind.unit + ')</span></td>';
+      vals.forEach(function (v, i) {
+        var cls = 'num' + (i === bestIdx ? ' best' : '');
+        html += '<td class="' + cls + '">' + WS.fmt(v, ind.decimals) + '</td>';
+      });
+      html += '</tr>';
+    });
+    // Density row.
+    var dens = countries.map(function (c) { return WS.DENSITY(c); });
+    html += '<tr><td>Population density <span class="small">(people/km2)</span></td>';
+    dens.forEach(function (v) { html += '<td class="num">' + WS.fmt(v, 0) + '</td>'; });
+    html += '</tr></tbody></table></div>';
+    document.getElementById('table').innerHTML = html;
+
+    // GDP per capita chart.
+    document.getElementById('chart-gdppc').innerHTML = WS.barChart(
+      countries.map(function (c, i) {
+        return { label: c.name, value: c.gdppc, display: '$' + WS.fmt(c.gdppc, 0), tone: i === 0 ? 'accent' : 'alt' };
+      })
+    );
+  }
+
+  renderPickers();
+  render();
+})();
+</script>
+</body>
+</html>

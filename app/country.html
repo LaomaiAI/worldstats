@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Country profile - WorldStats</title>
+<meta name="description" content="Full statistical profile of a country: population, GDP, GDP per capita, life expectancy, median age, urban share, internet use, CO2 and unemployment.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="site-header"></div>
+
+<div class="hero">
+  <div class="wrap">
+    <h1 id="c-name">Country</h1>
+    <p class="lede" id="c-blurb"></p>
+    <p class="meta" id="c-meta"></p>
+  </div>
+</div>
+
+<div class="wrap">
+  <main id="main">
+    <div class="kpis" id="kpis" style="margin-top: -22px;"></div>
+
+    <section>
+      <div class="section-head">
+        <h2>All indicators</h2>
+        <span class="small">World Bank and United Nations, 2023. CO2 is 2022.</span>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Economy and people</h3>
+          <div id="table-a"></div>
+        </div>
+        <div class="card">
+          <h3>Against the world</h3>
+          <p class="small">Each bar compares this country with the world average for the same indicator.</p>
+          <div id="vs-world"></div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <h2>Similar countries</h2>
+        <span class="small">Nearest by population in this set.</span>
+      </div>
+      <div class="country-grid" id="peers"></div>
+    </section>
+  </main>
+</div>
+
+<div id="site-footer"></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script>
+(function () {
+  WS.mountChrome('home');
+  var code = WS.query('c') || 'USA';
+  var c = WS.byCode(code);
+  var main = document.getElementById('main');
+  if (!c) {
+    main.innerHTML = '<section><div class="card"><h3>Country not found</h3>' +
+      '<p>There is no country with code "' + WS.esc(code) + '" in this set. ' +
+      'See <a href="rankings.html">the rankings</a> for the 12 countries covered.</p></div></section>';
+    document.getElementById('c-name').textContent = 'Country not found';
+    document.getElementById('c-blurb').textContent = '';
+    document.getElementById('c-meta').textContent = '';
+    return;
+  }
+  document.title = c.name + ' - WorldStats';
+  document.getElementById('c-name').textContent = c.name;
+  document.getElementById('c-blurb').textContent = c.blurb;
+  document.getElementById('c-meta').innerHTML = '<b>' + WS.esc(c.region) + '</b> &middot; Capital ' +
+    WS.esc(c.capital) + ' &middot; Land area ' + WS.fmt(c.area, 0) + ',000 km&sup2; &middot; Density ' +
+    WS.fmt(WS.DENSITY(c), 0) + ' people/km&sup2;';
+
+  // KPI cards.
+  var kpis = [
+    { label: 'Population', value: WS.fmt(c.population, 1) + 'm', sub: 'World: ' + WS.fmt(WS.world.population, 0) + 'm' },
+    { label: 'GDP', value: '$' + WS.fmt(c.gdp, 0) + 'bn', sub: 'World: $' + WS.fmt(WS.world.gdp, 0) + 'bn' },
+    { label: 'GDP per capita', value: '$' + WS.fmt(c.gdppc, 0), sub: 'World: $' + WS.fmt(WS.world.gdppc, 0) },
+    { label: 'Life expectancy', value: WS.fmt(c.life, 1) + ' yrs', sub: 'World: ' + WS.fmt(WS.world.life, 1) + ' yrs' }
+  ];
+  document.getElementById('kpis').innerHTML = kpis.map(function (k) {
+    return '<div class="kpi"><div class="k-label">' + k.label + '</div>' +
+      '<div class="k-value">' + k.value + '</div><div class="k-sub">' + k.sub + '</div></div>';
+  }).join('');
+
+  // Indicator table.
+  function row(key, value, world, unit) {
+    var diff = world ? ((value - world) / world * 100) : null;
+    var diffText = diff === null ? '' : (diff >= 0 ? '+' : '') + WS.fmt(diff, 0) + '% vs world';
+    return '<div class="stat-row"><span>' + WS.indicator(key).label +
+      ' <small>(' + unit + ')</small></span><span class="v">' + WS.fmt(value, WS.indicator(key).decimals) +
+      (diff === null ? '' : '<small>' + diffText + '</small>') + '</span></div>';
+  }
+  document.getElementById('table-a').innerHTML =
+    row('population', c.population, WS.world.population, 'million') +
+    row('gdp', c.gdp, WS.world.gdp, 'US$ bn') +
+    row('gdppc', c.gdppc, WS.world.gdppc, 'US$') +
+    row('life', c.life, WS.world.life, 'years') +
+    row('medage', c.medage, WS.world.medage, 'years') +
+    row('urban', c.urban, WS.world.urban, '% of pop.') +
+    row('internet', c.internet, WS.world.internet, '% of pop.') +
+    row('co2', c.co2, WS.world.co2, 'tonnes / person') +
+    row('unemp', c.unemp, WS.world.unemp, '% of labour') +
+    row('area', c.area, WS.world.area, '1,000 km2');
+
+  // Against the world: paired bars, each scaled to the larger of the two.
+  var vsKeys = ['gdppc', 'life', 'internet', 'urban'];
+  var vsHtml = '';
+  vsKeys.forEach(function (key) {
+    var ind = WS.indicator(key);
+    var max = Math.max(c[key], WS.world[key]);
+    var cw = Math.round(c[key] / max * 100);
+    var ww = Math.round(WS.world[key] / max * 100);
+    vsHtml += '<div style="margin-bottom:14px;"><div style="font-size:13.5px;font-weight:700;">' + ind.label +
+      ' <span style="color:var(--muted);font-weight:400;">(' + ind.unit + ')</span></div>' +
+      '<div style="display:flex;align-items:center;gap:8px;margin-top:4px;"><span style="width:88px;font-size:12.5px;">' +
+      WS.esc(c.name) + '</span><div class="vs-bar" style="flex:1;"><i style="width:' + cw + '%"></i></div>' +
+      '<b class="num" style="width:64px;text-align:right;font-size:13px;">' + WS.fmt(c[key], ind.decimals) + '</b></div>' +
+      '<div style="display:flex;align-items:center;gap:8px;margin-top:4px;"><span style="width:88px;font-size:12.5px;">World</span>' +
+      '<div class="vs-bar" style="flex:1;"><i class="world" style="width:' + ww + '%"></i></div>' +
+      '<b class="num" style="width:64px;text-align:right;font-size:13px;">' + WS.fmt(WS.world[key], ind.decimals) + '</b></div></div>';
+  });
+  document.getElementById('vs-world').innerHTML = vsHtml;
+
+  // Peers: nearest by population, excluding this country.
+  var peers = WS.data.slice().sort(function (a, b) {
+    return Math.abs(a.population - c.population) - Math.abs(b.population - c.population);
+  }).filter(function (x) { return x.code !== c.code; }).slice(0, 4);
+  document.getElementById('peers').innerHTML = peers.map(function (p) {
+    return '<a class="country-card" href="country.html?c=' + p.code + '">' +
+      '<h3>' + WS.esc(p.name) + '</h3><div class="region">' + WS.esc(p.region) + '</div>' +
+      '<div class="stat"><span>Population</span><b>' + WS.fmt(p.population, 1) + 'm</b></div>' +
+      '<div class="stat"><span>GDP per capita</span><b>$' + WS.fmt(p.gdppc, 0) + '</b></div>' +
+      '<div class="stat"><span>Life expectancy</span><b>' + WS.fmt(p.life, 1) + ' yrs</b></div></a>';
+  }).join('');
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WorldStats - National statistics, clearly presented</title>
+<meta name="description" content="Population, GDP, life expectancy and more for 12 major countries. Real 2023 figures from the World Bank and the United Nations, with rankings, comparisons and country profiles.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="site-header"></div>
+
+<div class="hero">
+  <div class="wrap">
+    <h1>National statistics, clearly presented</h1>
+    <p class="lede">Population, GDP, life expectancy, and the numbers that describe a country - for 12 major nations, on one site. Compare them, rank them, and read each country's full profile.</p>
+    <p class="meta">Figures: <b>World Bank and United Nations, 2023</b> &middot; 12 countries &middot; 10 indicators &middot; Updated November 2026</p>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="kpis" id="kpis"></div>
+
+  <main>
+    <section>
+      <div class="section-head">
+        <h2>Largest populations, 2023</h2>
+        <a class="more" href="rankings.html">See all rankings &rarr;</a>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="chart-title">Population (millions)</div>
+          <div class="chart-sub">The eight most populous countries in this set</div>
+          <div id="chart-pop"></div>
+        </div>
+        <div class="card">
+          <div class="chart-title">GDP (US$ billions)</div>
+          <div class="chart-sub">The eight largest economies in this set</div>
+          <div id="chart-gdp"></div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <h2>At a glance</h2>
+        <a class="more" href="compare.html">Compare countries &rarr;</a>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Richest by GDP per capita</h3>
+          <div id="table-gdppc"></div>
+        </div>
+        <div class="card">
+          <h3>Longest lived</h3>
+          <div id="table-life"></div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <h2>All countries</h2>
+        <span class="small">Click a country for its full profile.</span>
+      </div>
+      <div class="country-grid" id="country-grid"></div>
+    </section>
+
+    <section>
+      <div class="card">
+        <h3>About these figures</h3>
+        <p>Every number on this site is a real published figure, rounded for readability: population and GDP from the World Bank's World Development Indicators (2023), life expectancy and median age from the UN World Population Prospects 2024, CO2 from 2022. Figures are rounded; small differences between sources exist. Read the <a href="methodology.html">sources and method</a> page for the full notes, and the <a href="indicators.html">indicators</a> page for what each measure means.</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="site-footer"></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script>
+(function () {
+  WS.mountChrome('home');
+  var W = WS.world;
+
+  // KPI strip: world totals.
+  var kpis = [
+    { label: 'World population', value: WS.fmt(W.population / 1000, 2) + ' bn', sub: '2023, United Nations' },
+    { label: 'World GDP', value: '$' + WS.fmt(W.gdp / 1000, 1) + ' trn', sub: '2023, World Bank' },
+    { label: 'Countries covered', value: String(WS.data.length), sub: 'Four continents, 10 indicators each' },
+    { label: 'World life expectancy', value: WS.fmt(W.life, 1) + ' yrs', sub: '2023, United Nations' }
+  ];
+  document.getElementById('kpis').innerHTML = kpis.map(function (k) {
+    return '<div class="kpi"><div class="k-label">' + k.label + '</div>' +
+      '<div class="k-value">' + k.value + '</div><div class="k-sub">' + k.sub + '</div></div>';
+  }).join('');
+
+  function top(key, n) {
+    return WS.data.slice().sort(function (a, b) { return b[key] - a[key]; }).slice(0, n);
+  }
+
+  // Population chart.
+  document.getElementById('chart-pop').innerHTML = WS.barChart(
+    top('population', 8).map(function (c) {
+      return { label: c.name, value: c.population, display: WS.fmt(c.population, 1) + 'm', tone: 'accent' };
+    })
+  );
+
+  // GDP chart.
+  document.getElementById('chart-gdp').innerHTML = WS.barChart(
+    top('gdp', 8).map(function (c) {
+      return { label: c.name, value: c.gdp, display: '$' + WS.fmt(c.gdp, 0) + 'bn', tone: 'alt' };
+    })
+  );
+
+  // Simple top-5 tables.
+  function miniTable(rows, key, format) {
+    var html = '<table class="data"><thead><tr><th>#</th><th>Country</th><th class="num">' + format + '</th></tr></thead><tbody>';
+    rows.forEach(function (c, i) {
+      html += '<tr><td><span class="rank-num">' + (i + 1) + '</span></td><td>' + WS.countryLink(c) +
+        '</td><td class="num">' + WS.fmt(c[key], key === 'gdppc' ? 0 : 1) + '</td></tr>';
+    });
+    return html + '</tbody></table>';
+  }
+  document.getElementById('table-gdppc').innerHTML = miniTable(top('gdppc', 5), 'gdppc', 'US$');
+  document.getElementById('table-life').innerHTML = miniTable(top('life', 5), 'life', 'Years');
+
+  // Country cards.
+  document.getElementById('country-grid').innerHTML = WS.data.map(function (c) {
+    return '<a class="country-card" href="country.html?c=' + c.code + '">' +
+      '<h3>' + WS.esc(c.name) + '</h3><div class="region">' + WS.esc(c.region) +
+      ' &middot; Capital ' + WS.esc(c.capital) + '</div>' +
+      '<div class="stat"><span>Population</span><b>' + WS.fmt(c.population, 1) + 'm</b></div>' +
+      '<div class="stat"><span>GDP</span><b>$' + WS.fmt(c.gdp, 0) + 'bn</b></div>' +
+      '<div class="stat"><span>Life expectancy</span><b>' + WS.fmt(c.life, 1) + ' yrs</b></div>' +
+      '</a>';
+  }).join('');
+})();
+</script>
+</body>
+</html>

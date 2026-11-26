@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rankings - WorldStats</title>
+<meta name="description" content="Rank 12 major countries by population, GDP, GDP per capita, life expectancy, median age, urban share, internet use, CO2 and unemployment.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="site-header"></div>
+
+<div class="hero">
+  <div class="wrap">
+    <h1>Rankings</h1>
+    <p class="lede">Every country in this set, ranked on any indicator. Click a column heading to sort; type to filter by name or region.</p>
+    <p class="meta">Figures: <b>World Bank and United Nations, 2023</b> &middot; CO2 is 2022</p>
+  </div>
+</div>
+
+<div class="wrap">
+  <main>
+    <section>
+      <div class="controls">
+        <label class="field" for="q">Filter</label>
+        <input type="search" id="q" placeholder="Country or region..." size="28">
+        <label class="field" for="ind">Sort by</label>
+        <select id="ind"></select>
+        <button class="btn ghost" id="reset" type="button">Reset</button>
+      </div>
+      <div class="card">
+        <div id="table"></div>
+        <p class="small" id="count"></p>
+      </div>
+    </section>
+
+    <section>
+      <div class="card">
+        <h3>How to read this table</h3>
+        <p>GDP is nominal, in current US dollars. GDP per capita divides it by population. Life expectancy is at birth. CO2 is per person, 2022. Unemployment is the modelled ILO estimate as a share of the labour force. Density is people per square kilometre of land, computed from the population and area figures shown. See <a href="indicators.html">what each indicator means</a> and <a href="methodology.html">sources and method</a>.</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="site-footer"></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script>
+(function () {
+  WS.mountChrome('rankings');
+  var columns = [
+    { key: 'population', label: 'Population (m)' },
+    { key: 'gdp', label: 'GDP ($bn)' },
+    { key: 'gdppc', label: 'GDP / capita ($)' },
+    { key: 'life', label: 'Life exp. (yrs)' },
+    { key: 'density', label: 'Density (/km2)' }
+  ];
+  var sel = document.getElementById('ind');
+  WS.indicators.forEach(function (ind) {
+    var o = document.createElement('option');
+    o.value = ind.key; o.textContent = ind.label;
+    sel.appendChild(o);
+  });
+  var o = document.createElement('option');
+  o.value = 'density'; o.textContent = 'Population density';
+  sel.appendChild(o);
+  sel.value = 'population';
+
+  var state = { q: '', sortKey: 'population', sortDir: -1 };
+
+  function render() {
+    var q = state.q.trim().toLowerCase();
+    var rows = WS.data.filter(function (c) {
+      if (!q) return true;
+      return c.name.toLowerCase().indexOf(q) !== -1 || c.region.toLowerCase().indexOf(q) !== -1;
+    });
+    WS.renderTable(document.getElementById('table'), rows, columns, {
+      sortKey: state.sortKey, sortDir: state.sortDir
+    });
+    document.getElementById('count').textContent =
+      rows.length + ' of ' + WS.data.length + ' countries shown. Click any column heading to re-sort.';
+  }
+
+  document.getElementById('q').addEventListener('input', function () {
+    state.q = this.value; render();
+  });
+  sel.addEventListener('change', function () {
+    state.sortKey = this.value; state.sortDir = -1; render();
+  });
+  document.getElementById('reset').addEventListener('click', function () {
+    document.getElementById('q').value = '';
+    sel.value = 'population';
+    state.q = ''; state.sortKey = 'population'; state.sortDir = -1;
+    render();
+  });
+  render();
+})();
+</script>
+</body>
+</html>

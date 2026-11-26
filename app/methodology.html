@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sources &amp; method - WorldStats</title>
+<meta name="description" content="Where WorldStats figures come from, how they are rounded, which countries are covered, and what this site does not claim.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="site-header"></div>
+
+<div class="hero">
+  <div class="wrap">
+    <h1>Sources &amp; method</h1>
+    <p class="lede">Where every figure comes from, how it was rounded, and what this site does not claim.</p>
+    <p class="meta">Compiled November 2026</p>
+  </div>
+</div>
+
+<div class="wrap">
+  <main>
+    <section>
+      <div class="card">
+        <h3>Sources</h3>
+        <div class="stat-row"><span>Population, median age, life expectancy</span><span class="v">UN World Population Prospects 2024<small>2023 estimates, medium variant</small></span></div>
+        <div class="stat-row"><span>GDP, GDP per capita, urban share, internet users, unemployment</span><span class="v">World Bank, World Development Indicators<small>2023, modelled ILO estimate for unemployment</small></span></div>
+        <div class="stat-row"><span>CO2 per capita</span><span class="v">Global Carbon Budget / World Bank<small>2022, fossil fuels and cement</small></span></div>
+        <div class="stat-row"><span>Land area</span><span class="v">World Bank, World Development Indicators<small>Land area, sq. km</small></span></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="grid-2">
+        <div class="card">
+          <h3>How figures were handled</h3>
+          <p>Figures are rounded for readability: population to 0.1 million, GDP to whole billions, GDP per capita to whole dollars, life expectancy and median age to 0.1 years, shares to whole percent. Rounding can move a value by less than the last digit shown. Density is computed from the rounded population and area, so it may differ by 1 person/km&sup2; from a density computed on unrounded inputs.</p>
+          <p>Where sources disagree by a small amount - for example, population estimates from the UN and the World Bank - the UN figure is used for population and the World Bank figure for the economic indicators, and the difference is noted here rather than hidden.</p>
+        </div>
+        <div class="card">
+          <h3>Coverage and limits</h3>
+          <p>This set covers 12 countries on four continents: the six largest economies, the four most populous countries, and two more large African economies. It is a selection, not the world: 183 other countries are not shown, and ranks on this site are ranks within this set of 12, not world ranks.</p>
+          <p>Figures describe 2023 (CO2: 2022). They do not update themselves: a new release from the World Bank or the UN would change some values, usually by less than 1%. This site is a snapshot, not a live feed.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="notice"><b>What this site is not.</b> It is not an official statistics release. It republishes rounded public figures with their sources named, for comparison and learning. For official data, go to the World Bank DataBank and the UN Population Division.</div>
+      <div class="card">
+        <h3>Reproduce it</h3>
+        <p>The whole site is static files in this repository: data in <code>app/data.js</code>, pages in <code>app/</code>, and <code>main.ts</code> at the root, which copies the site into the output directory. No network request is made at any point. Open <code>app/index.html</code> in a browser and it works.</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="site-footer"></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script>WS.mountChrome('methodology');</script>
+</body>
+</html>
